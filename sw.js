@@ -1,5 +1,5 @@
 // CarHelper 11.1.1 — offline shell. Existing catalog caches and localStorage are not touched.
-const CACHE='automaster-v1113';
+const CACHE='automaster-v1114';
 const ASSETS=['./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./brand-mark.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);try{const requests=ASSETS.map(a=>new Request(new URL(a,self.registration.scope),{cache:'reload'}));await c.addAll(requests);await self.skipWaiting()}catch(err){await caches.delete(CACHE);throw err}})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>/^automaster-v[\d.]+$/.test(k)&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
