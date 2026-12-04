@@ -1,18 +1,10 @@
-AutoMaster 8.2 MAX Dual — обновление 8.1 Stability
+AutoMaster 9.0.1 MAX Dual — Repair Engine timeout/format fix
 
-Без Groq, OpenRouter, регистрации и новых ключей. Используются Gemini и Workers AI.
-
-1. В приложении экспортируйте историю (Настройки → Дополнительно). В Cloudflare сохраните старый код Worker отдельно. Не удаляйте секреты ACCESS_CODE и GEMINI_API_KEY и привязку AI. Платный тариф не подключайте.
-2. Cloudflare → Workers & Pages → automaster-ai → Edit code. Замените код на worker.js, нажмите Deploy.
-3. В существующем AutoMaster 8.1 проверьте подключение, простой запрос, обычный ремонт и сложный ремонт без персональных данных. На старом клиенте сервер поддерживает и обычный JSON, и NDJSON. Если тест неудачен, верните предыдущий Worker через Deployments.
-4. На Windows распакуйте весь архив, откройте PowerShell в распакованной папке и выполните:
+1. Export history in app settings. Save old deployed Worker (or keep previous deployment available for rollback).
+2. Cloudflare → automaster-ai → Edit code. Replace code with worker.js, Deploy. Keep ACCESS_CODE, GEMINI_API_KEY, AI binding. No new key or paid service.
+3. On Windows extract all files. Run PowerShell in this directory:
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prepare-update.ps1
-   Скрипт скачивает текущие index.html и sw.js, проверяет признаки 8.1 и уникальность замен, сохраняет оригиналы и создаёт upload-to-github. Не перезаписывает сайт сам. Если версия исходника отличается, остановится. Если Node.js установлен, выполняется проверка синтаксиса JS.
-5. Загрузите ТОЛЬКО index.html и sw.js из upload-to-github в корень репозитория https://github.com/dimabadulin13-gif/automaster-ai/upload/main. Нажмите Commit changes. Не загружайте архив целиком.
-6. Откройте https://dimabadulin13-gif.github.io/automaster-ai/?v=821 в Safari, обновите страницу. Настройки: AutoMaster 8.2 MAX Dual. В диагностике после запроса смотрите время до первого текста и полное время. Не очищайте данные браузера: история хранится локально.
+4. Script downloads existing 9.0 HTML and v900 SW, checks markers, saves backups and generates upload-to-github. If a marker fails, STOP: source changed. Upload ONLY index.html, sw.js, worker.js from upload-to-github to https://github.com/dimabadulin13-gif/automaster-ai/upload/main.
+5. Open https://dimabadulin13-gif.github.io/automaster-ai/?v=901 ; Settings → connect, verify server 9.0.1-max-dual and client 9.0.1 MAX Dual. Reopen old failed complex maintenance record. Unstarted records with selected tasks are converted to separate operations without deleting draft/history. Existing records with answers or completed steps are left alone. For those use a new complex maintenance record if needed. Select one operation, not one giant request. Do not clear browser data.
 
-Маршрутизация: Gemini 3.5 Flash-Lite, Gemini 3.8 Flash, Gemma 4 (Workers AI; текстовый резерв). При задержке без текста запускается второй маршрут через 3,5 с (обычные задачи) либо 6,5 с (сложные). Для простых текстовых вопросов резерв Cloudflare может стартовать раньше второго Gemini. На одном экземпляре Worker запоминается задержка для сопоставимого типа задач и временно исключаются проблемные модели. Это не глобальный контроль квот. Параллельные запросы могут расходовать дополнительные лимиты; отмена HTTP не гарантирует прекращения начисления токенов, вызов AI.run может продолжить работу после отмены ожидания. Фото направляются только в Gemini. Предварительный показ структурированного плана — только прогресс, не инструкция к действию. Полный JSON должен пройти проверку; это проверка формата, не технической достоверности.
-
-Клиент: укороченные промпты, контекст текущего шага, меньше записей в локальное хранилище во время ввода, замеры задержки, повторное использование каталога, быстрый кеш запуска, умеренное дополнительное сжатие крупных фото. Существующий каталог без фотографий, дизайн и история остаются. Офлайн только для уже сохранённых данных, не генерация новых инструкций. Отдельной заводской базы нет. Новых гарантий работы без VPN нет.
-
-Проверено локально: синтаксис Worker, SW и отдельных JS-патчей; серверные тесты на имитации API (node test-worker.mjs). Не проверено: реальный вызов API с вашим ключом, скорость и бесплатные лимиты вашего аккаунта, выполнение PowerShell на вашем ПК, полный интерфейс iPhone. Скорость не гарантируется. Если обе Gemini и Cloudflare недоступны, приложение сообщает ошибку. Не используйте непроверенные технические инструкции для критичного ремонта.
+Worker supports old and new JSON formats; structured responses validated before commitment; retry on invalid format; heartbeat every 2.5 s; structured client idle timeout 60 s, total 150 s; worker deadline 115 s. Simple text retains streaming. Actual upstream API and VPN/network access still need live tests. Longer timeout is not a speed improvement, and extra retries may use additional free quota. JSON validation does not certify repair accuracy. Local tests simulated provider responses; Windows script and entire iPhone UI not executed here.
